@@ -5,10 +5,11 @@ const IS_DOCTOR_MODE = process.env.NEXT_PUBLIC_APP_MODE === "medecin";
 export function middleware(request: NextRequest) {
   if (!IS_DOCTOR_MODE) return NextResponse.next();
 
-  // 1) Mot de passe (authentification HTTP Basic, nom d'utilisateur libre)
+  // 1) Mot de passe facultatif (authentification HTTP Basic, nom d'utilisateur libre).
+  //    Sans DOCTOR_PASSWORD, le site est accessible à quiconque connaît l'adresse.
   const expected = process.env.DOCTOR_PASSWORD;
   const auth = request.headers.get("authorization") ?? "";
-  let ok = false;
+  let ok = !expected;
   if (expected && auth.startsWith("Basic ")) {
     try {
       const decoded = atob(auth.slice(6));
