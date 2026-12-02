@@ -1,3 +1,4 @@
+import { resolveNightscout } from "@/lib/doctorMode";
 import { NextRequest, NextResponse } from "next/server";
 import {
   isDemoMode,
@@ -8,7 +9,8 @@ import {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { url, token } = body as { url: string; token: string };
+    const { url: rawUrl, token: rawToken } = body as { url: string; token: string };
+    const { url, token } = resolveNightscout(rawUrl, rawToken);
 
     if (isDemoMode(url)) {
       if (token !== DEMO_NIGHTSCOUT_TOKEN) {

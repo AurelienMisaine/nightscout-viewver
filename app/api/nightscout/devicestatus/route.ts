@@ -1,3 +1,4 @@
+import { resolveNightscout } from "@/lib/doctorMode";
 import { NextRequest, NextResponse } from "next/server";
 import { isDemoMode } from "@/lib/demoData";
 import type { LoopStatus } from "@/lib/loopView";
@@ -30,12 +31,13 @@ const num = (v: unknown) => (typeof v === "number" && isFinite(v) ? v : null);
 
 export async function POST(request: NextRequest) {
   try {
-    const { url, token, from, to } = (await request.json()) as {
+    const { url: rawUrl, token: rawToken, from, to } = (await request.json()) as {
       url: string;
       token: string;
       from: number;
       to: number;
     };
+    const { url, token } = resolveNightscout(rawUrl, rawToken);
     if (isDemoMode(url)) return NextResponse.json([]);
     if (!url || from == null || to == null) {
       return NextResponse.json({ error: "url, from et to sont requis" }, { status: 400 });
