@@ -24,6 +24,7 @@ import { normalizeTrio } from "@/lib/trioAggregation";
 import { SendToMyDiabbyCard } from "@/components/dashboard/SendToMyDiabbyCard";
 import { AIAnalysisCard } from "@/components/dashboard/AIAnalysisCard";
 import { isDemoMode } from "@/lib/demoData";
+import { IS_DOCTOR_MODE, DOCTOR_URL_PLACEHOLDER } from "@/lib/doctorMode";
 import { GlucoseUnitsProvider, useGlucoseUnits } from "@/lib/glucoseUnits";
 
 interface LocalizedHomeClientProps {
@@ -57,6 +58,11 @@ function LocalizedHomeClientContent({ locale }: LocalizedHomeClientProps) {
   }
 
   useEffect(() => {
+    if (IS_DOCTOR_MODE) {
+      // Version médecin : le serveur fournit l'URL et le jeton Nightscout
+      localStorage.setItem("nightscoutUrl", DOCTOR_URL_PLACEHOLDER);
+      localStorage.setItem("nightscoutToken", "");
+    }
     const storedUrl = localStorage.getItem("nightscoutUrl");
     if (!storedUrl) {
       router.push(`/${locale}/login`);
@@ -201,16 +207,20 @@ function LocalizedHomeClientContent({ locale }: LocalizedHomeClientProps) {
                   selectedDate={selectedDate}
                 />
                 <TimeInRange data={data} selectedDate={selectedDate} />
-                <ShareLinks />
-                <AIAnalysisCard
-                  data={data}
-                  treatments={treatments}
-                  profile={profil}
-                  isDemo={isDemo}
-                />
-                <SendToMyDiabbyCard data={data} treatments={treatments} isDemo={isDemo} />
-                <SupportProject />
-                <FeedbackCard />
+                {!IS_DOCTOR_MODE && (
+                  <>
+                    <ShareLinks />
+                    <AIAnalysisCard
+                      data={data}
+                      treatments={treatments}
+                      profile={profil}
+                      isDemo={isDemo}
+                    />
+                    <SendToMyDiabbyCard data={data} treatments={treatments} isDemo={isDemo} />
+                    <SupportProject />
+                    <FeedbackCard />
+                  </>
+                )}
                 <PdfModal
                   open={pdfModalOpen}
                   onClose={() => setPdfModalOpen(false)}

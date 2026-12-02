@@ -13,6 +13,7 @@ import i18n from "../../i18n";
 import { useTranslation } from 'react-i18next';
 import { GlucoseUnitSelector } from "@/components/ui/GlucoseUnitSelector";
 import { Logo } from "@/components/Logo";
+import { IS_DOCTOR_MODE } from "@/lib/doctorMode";
 
 export function Header({ date, setDate, onOpenPdfModal }: { date: DateRange | undefined, setDate: (date: DateRange | undefined) => void, onOpenPdfModal: () => void }) {
   const { t } = useTranslation('common');
@@ -72,9 +73,11 @@ export function Header({ date, setDate, onOpenPdfModal }: { date: DateRange | un
           </SelectContent>
         </Select>
         {/* Bouton logout mobile absolument positionné */}
-        <Button onClick={logout} className="absolute right-2 top-2 block sm:hidden h-8 px-3">
-          <LogOut className="w-4 h-4" />
-        </Button>
+        {!IS_DOCTOR_MODE && (
+          <Button onClick={logout} className="absolute right-2 top-2 block sm:hidden h-8 px-3">
+            <LogOut className="w-4 h-4" />
+          </Button>
+        )}
       </div>
       <div className="flex flex-wrap items-center gap-2 sm:gap-4 w-full sm:w-auto justify-center sm:justify-end">
         <GlucoseUnitSelector />
@@ -117,9 +120,11 @@ export function Header({ date, setDate, onOpenPdfModal }: { date: DateRange | un
           {t('Header.createPdf')}
         </Button>
         {/* Bouton logout desktop */}
-        <Button onClick={logout} className="h-8 px-3 sm:px-4 w-full sm:w-auto hidden sm:block">
-          <LogOut className="w-4 h-4" />
-        </Button>
+        {!IS_DOCTOR_MODE && (
+          <Button onClick={logout} className="h-8 px-3 sm:px-4 w-full sm:w-auto hidden sm:block">
+            <LogOut className="w-4 h-4" />
+          </Button>
+        )}
       </div>
     </header>
   );
